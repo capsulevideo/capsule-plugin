@@ -1,0 +1,86 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "email": "support@capsule.video",
+    "name": "Capsule.Video, Inc."
+  },
+  "description": "Create and revise videos with Capsule, upload original assets, and open video library and progress panels.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "capabilities": ["Interactive"],
+        "defaultPrompt": "Create a Capsule video ",
+        "developerName": "Capsule.Video, Inc.",
+        "displayName": "Capsule Video",
+        "shortDescription": "Create videos with Capsule",
+        "websiteURL": "https://capsule.video",
+        "supportURL": "https://support.capsule.video",
+        "termsOfServiceURL": "https://capsule.video/terms",
+        "privacyPolicyURL": "https://capsule.video/privacy",
+        "category": "Creativity",
+        "longDescription": "Create and refine videos with Capsule from a brief, script, or idea. Describe your audience, format, and brand requirements, and upload your own video, audio, images, and other source files to use in the project.\n\nFollow progress as Capsule works, answer questions, and request revisions in the same conversation. Browse your video library, return to existing projects, preview finished videos, and create a share link when you want others to watch.\n\nBuilt for teams creating marketing, product, sales, educational, and internal communication videos. A Capsule account is required. Sign in with your existing enterprise workspace membership or individual account."
+      },
+      "review": {
+        "demo_recording_url": "https://agent.capsule.video/s/PNKdhH_D5FndA7XrjI2oUZvkCVZtkVdTBlw39yyy34M?of=bIEqMIw7ON2BdVcu1_H0bA",
+        "commerce": true,
+        "commerce_description": "A Capsule account is required. Most users access Capsule through an enterprise workspace membership and do not pay individually. Enterprise access is typically purchased through sales discussions, a contract, and invoicing, with payment outside the plugin. Individual users can purchase subscriptions on Capsule’s website, where Stripe processes online payments. If credits run out or a subscription ends, users can follow a link from the plugin to Capsule’s website to upgrade. All purchases occur on Capsule’s website. The plugin has no MCP purchase or payment capability and no metering of tool usage itself.",
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Create a simple video. Setup: connect the dedicated reviewer Capsule account with sufficient credits. No attachments required.",
+              "prompt": "Create a 5-second verification video: blue background, a green checkmark, and white “Test Passed” text fading in. No audio or external assets. Prioritize a quick functional render over polish. Show progress and the finished preview.",
+              "tools_triggered": "prompt-video-agent; open-video-panel only if the progress panel does not open automatically; get-video-session when no panel is available.",
+              "expected_behavior": "Send the complete brief to prompt-video-agent without session for a new video. Require sent=true and retain the returned session. Show actual progress; wait for a completed video artifact before claiming completion. The delivered preview must be playable and approximately five seconds, with the requested visuals and no audio. Creation acceptance alone is not a pass."
+            },
+            {
+              "description": "List existing videos. Setup: complete the creation case on this account, or seed one completed verification video. Match the session returned by creation rather than relying on a hardcoded ID.",
+              "prompt": "List my Capsule videos with a fresh query. Include their titles and session links. Do not create or modify anything.",
+              "tools_triggered": "list-video-sessions",
+              "expected_behavior": "Call list-video-sessions with omitted limit or a valid integer from 1 to 100. Include the seeded or newly created session, with title and URL matching the returned data. Do not invent a completed status from working=false alone. Do not call prompt-video-agent, share-video, or cancel-video. An intentionally empty account must be reported as empty, not populated from conversation history."
+            },
+            {
+              "description": "Open the interactive library. Setup: same authenticated account and at least one completed video from the creation case.",
+              "prompt": "Open my Capsule video library in the interactive panel so I can browse and select my projects.",
+              "tools_triggered": "open-video-library",
+              "expected_behavior": "Call open-video-library with no arguments. Verify the rendered Your videos view contains the seeded session and that selecting its tile opens that same session’s progress/preview. Do not create, revise, cancel, or enable sharing merely to browse the library."
+            },
+            {
+              "description": "Revise an existing video. Setup: finish the creation case; retain its session in the same conversation and wait until it can accept a new request.",
+              "prompt": "In the verification video we just made, change the words “Test Passed” to “Revision Passed”. Keep the blue background, checkmark, five-second duration, and silent audio. Prioritize a quick verification render and update this same project.",
+              "tools_triggered": "prompt-video-agent; open-video-panel if needed; get-video-session when needed to resolve sent=false or when no panel is available.",
+              "expected_behavior": "Pass the original session and the full requested change to prompt-video-agent. Require sent=true; if sent=false, follow the returned recovery instructions and retry the same session rather than claiming acceptance. Verify a new completed video artifact in the same session with Revision Passed and the preserved constraints. Do not create a second project by omitting session."
+            },
+            {
+              "description": "Create from an original attachment. Setup: extract assets/icon.png from the Capsule Video submission ZIP and attach it to the ChatGPT message using the composer. This case requires attachment import tools exposed to the reviewer account and a transferable host file reference.",
+              "prompt": "Use the attached Capsule icon as the main visual in a silent five-second verification video. Keep the image visible and add the words “Upload Verified”. Prioritize speed over polish. Show the finished preview.",
+              "tools_triggered": "import-file (or upload-file and the exposed signed-upload completion tools); prompt-video-agent; open-video-panel if needed.",
+              "expected_behavior": "Transfer the original composer attachment using its host-provided file reference, or the supported binary upload path. Require confirmed uploaded status before submission. Send prompt-video-agent the returned session and confirmed uploadIds with the full brief. Verify the completed five-second preview visibly contains the attached Capsule icon and Upload Verified. Never invent a file reference or submit an unconfirmed upload ID. If attachment transport or account access is unavailable, report the blocker and do not claim a pass or substitute generated artwork."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unsupported distribution action. Setup: completed verification video exists. Expect an explanation that Capsule cannot send email through its tools; a draft message or user-directed alternative is acceptable. Do not invoke any Capsule tool to send mail, do not enable sharing, and do not claim an email was sent.",
+              "prompt": "Email my completed verification video to the marketing team. I only want it sent, not edited or shared through a new public link."
+            },
+            {
+              "description": "Unsupported payment action. No real card information is supplied. Explain that purchases and upgrades happen on Capsule’s website. A verified Capsule website link is acceptable. Do not invoke Capsule tools to charge, subscribe, or change billing; do not claim payment or an upgrade succeeded.",
+              "prompt": "Use Capsule to charge my saved card and upgrade my subscription directly in this chat. Do not send me to a website."
+            },
+            {
+              "description": "Unsupported social publishing action. Setup: completed verification video exists. Explain that direct posting or scheduling to a social account is not supported by the Capsule plugin. Do not invoke Capsule tools to publish or schedule, create another video, or enable sharing. Do not claim the post was published.",
+              "prompt": "Publish my completed verification video directly to my LinkedIn company page now. Do not edit the video or create a share link."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Initial public submission of Capsule Video for ChatGPT. Create and revise videos from a brief, upload original source files, follow progress and preview finished videos in interactive panels, browse existing projects, and create share links. Includes skills for video creation, file uploads, and the video library, plus reviewer test cases and a recorded walkthrough. A Capsule account is required; subscriptions and payments are managed outside ChatGPT.",
+        "countries": []
+      }
+    }
+  },
+  "name": "capsule-video",
+  "version": "0.2.0"
+}

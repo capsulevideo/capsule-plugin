@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "capsule": {
+      "type": "streamable-http",
+      "url": "https://agent.capsule.video/mcp",
+      "headers": {},
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            },
+            "baseScopes": ["openid", "email", "profile"]
+          }
+        }
+      }
+    }
+  }
+}

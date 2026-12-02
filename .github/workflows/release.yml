@@ -1,0 +1,70 @@
+name: Validate and release
+
+# Every pull request and push is validated. A push to main whose version has no tag yet becomes the release
+# v<version>, with the ChatGPT ZIPs attached: to ship, raise the version (node scripts/version.mjs) and merge.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: node --test scripts/package.test.mjs
+      # Indexes that crawl GitHub drop a repository whose manifests don't validate.
+      - name: Validate the Claude marketplace and plugin
+        run: |
+          set -euo pipefail
+          npm install --global @anthropic-ai/claude-code@2.1.332
+          claude plugin validate --strict .
+      # The web ZIP binds a registered ChatGPT App and is built only while the CHATGPT_APP_ID variable is set.
+      - name: Build the ChatGPT ZIPs
+        env:
+          CHATGPT_APP_ID: ${{ vars.CHATGPT_APP_ID }}
+        run: |
+          set -euo pipefail
+          unzip -t "$(node scripts/package.mjs)"
+          if [ -n "$CHATGPT_APP_ID" ]; then
+            unzip -t "$(node scripts/package.mjs --agent-app-id "$CHATGPT_APP_ID")"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chatgpt-zips
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    if: ${{ github.event_name == 'push' }}
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: chatgpt-zips
+          path: dist
+      - name: Tag and publish a version that has no release yet
+        run: |
+          set -euo pipefail
+          version=$(jq -er .version .claude-plugin/plugin.json)
+          tag="v$version"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$tag is already released: nothing to do."
+            exit 0
+          fi
+          gh release create "$tag" dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Capsule Video $version" \
+            --notes "Claude: \`claude plugin marketplace add $GITHUB_REPOSITORY\`, then \`claude plugin install capsule-video@capsule\`. ChatGPT: install the attached ZIP."

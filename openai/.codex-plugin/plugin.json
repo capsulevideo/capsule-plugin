@@ -1,0 +1,27 @@
+{
+  "author": {
+    "email": "support@capsule.video",
+    "name": "Capsule.Video, Inc."
+  },
+  "description": "Create and revise videos with Capsule, upload original assets, and open video library and progress panels.",
+  "interface": {
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png",
+    "capabilities": ["Interactive"],
+    "category": "Creativity",
+    "defaultPrompt": "Create a Capsule video ",
+    "developerName": "Capsule.Video, Inc.",
+    "displayName": "Capsule Video",
+    "longDescription": "Create and refine videos with Capsule from a brief, script, or idea. Describe your audience, format, and brand requirements, and upload your own video, audio, images, and other source files to use in the project.\n\nFollow progress as Capsule works, answer questions, and request revisions in the same conversation. Browse your video library, return to existing projects, preview finished videos, and create a share link when you want others to watch.\n\nBuilt for teams creating marketing, product, sales, educational, and internal communication videos. A Capsule account is required. Sign in with your existing enterprise workspace membership or individual account.",
+    "shortDescription": "Create videos with Capsule",
+    "websiteURL": "https://capsule.video",
+    "supportURL": "https://support.capsule.video",
+    "termsOfServiceURL": "https://capsule.video/terms",
+    "privacyPolicyURL": "https://capsule.video/privacy"
+  },
+  "keywords": [],
+  "mcpServers": "./.mcp.json",
+  "name": "capsule-video",
+  "skills": "./skills",
+  "version": "0.2.0"
+}

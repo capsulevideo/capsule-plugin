@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "video.capsule/capsule-video",
+  "title": "Capsule Video",
+  "description": "Create videos with Capsule: make and revise videos from a brief, upload files, and preview results.",
+  "version": "0.2.0",
+  "websiteUrl": "https://capsule.video",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://agent.capsule.video/mcp"
+    }
+  ]
+}

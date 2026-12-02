@@ -1,0 +1,20 @@
+{
+  "name": "capsule-video",
+  "version": "0.2.0",
+  "description": "Create and revise videos with Capsule, upload original assets, and open video library and progress panels.",
+  "author": {
+    "name": "Capsule.Video, Inc.",
+    "email": "support@capsule.video",
+    "url": "https://capsule.video"
+  },
+  "homepage": "https://capsule.video",
+  "repository": "https://github.com/capsulevideo/capsule-plugin",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "video-generation",
+    "marketing",
+    "capsule",
+    "mcp"
+  ]
+}

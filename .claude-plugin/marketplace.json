@@ -1,0 +1,33 @@
+{
+  "name": "capsule",
+  "owner": {
+    "name": "Capsule.Video, Inc.",
+    "email": "support@capsule.video"
+  },
+  "metadata": {
+    "description": "Capsule's plugins for Claude: make and revise videos from a chat."
+  },
+  "plugins": [
+    {
+      "name": "capsule-video",
+      "source": "./",
+      "description": "Create and revise videos with Capsule, upload original assets, and open video library and progress panels.",
+      "author": {
+        "name": "Capsule.Video, Inc.",
+        "email": "support@capsule.video",
+        "url": "https://capsule.video"
+      },
+      "homepage": "https://capsule.video",
+      "repository": "https://github.com/capsulevideo/capsule-plugin",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "video-generation",
+        "marketing",
+        "capsule",
+        "mcp"
+      ],
+      "category": "creativity"
+    }
+  ]
+}

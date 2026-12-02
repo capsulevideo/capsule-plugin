@@ -1,0 +1,12 @@
+interface:
+  display_name: Capsule
+  short_description: Create or revise a Capsule video
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: mcp
+      value: capsule
+      description: Create, revise, and preview Capsule videos
+      transport: streamable_http
+      url: https://agent.capsule.video/mcp
